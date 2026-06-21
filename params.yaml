@@ -1,0 +1,9 @@
+prepare:
+  split_ratio: 0.9
+  random_state: 42
+transform:
+  target_col: price
+train:
+  ridge_alpha: 1.0
+  hgbr_max_iter: 200
+  hgbr_learning_rate: 0.1

@@ -1,0 +1,52 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - data/raw/kc_house_data.csv
+    params:
+      - prepare.split_ratio
+      - prepare.random_state
+    outs:
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+
+  transform:
+    cmd: python src/transform.py
+    deps:
+      - src/transform.py
+      - data/prepared/train.csv
+      - data/prepared/test.csv
+    params:
+      - transform.target_col
+    outs:
+      - data/processed/train_transformed.csv
+      - data/processed/test_transformed.csv
+      - models/scaler.pkl
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/train_transformed.csv
+    params:
+      - train.ridge_alpha
+      - train.hgbr_max_iter
+      - train.hgbr_learning_rate
+    outs:
+      - models/ridge_model.pkl
+      - models/hgbr_model.pkl
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - data/processed/test_transformed.csv
+      - models/ridge_model.pkl
+      - models/hgbr_model.pkl
+    metrics:
+      - metrics.json:
+          cache: false
+    plots:
+      - hgbr_predictions.png:
+          cache: false

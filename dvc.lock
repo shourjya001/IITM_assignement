@@ -1,0 +1,110 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/kc_house_data.csv
+      hash: md5
+      md5: b1e7bdf4f3e61792c0979a5697dc7145
+      size: 2515206
+    - path: src/prepare.py
+      hash: md5
+      md5: d9405156c1168ce3a87892bff2c4ec28
+      size: 1016
+    params:
+      params.yaml:
+        prepare.random_state: 42
+        prepare.split_ratio: 0.9
+    outs:
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: b75c77f80a18b2f30d452e80cc48a85a
+      size: 185454
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 2dd6e8edfbb0e07ece60c4bace738e7c
+      size: 1665593
+  transform:
+    cmd: python src/transform.py
+    deps:
+    - path: data/prepared/test.csv
+      hash: md5
+      md5: b75c77f80a18b2f30d452e80cc48a85a
+      size: 185454
+    - path: data/prepared/train.csv
+      hash: md5
+      md5: 2dd6e8edfbb0e07ece60c4bace738e7c
+      size: 1665593
+    - path: src/transform.py
+      hash: md5
+      md5: 9966afdfb8b8cd8805cef020fa506aa0
+      size: 1894
+    params:
+      params.yaml:
+        transform.target_col: price
+    outs:
+    - path: data/processed/test_transformed.csv
+      hash: md5
+      md5: 7676e7064538e65431fe9520a743dbd8
+      size: 852413
+    - path: data/processed/train_transformed.csv
+      hash: md5
+      md5: f9755801ad77a888cedccfa0e1ced9cf
+      size: 7667486
+    - path: models/scaler.pkl
+      hash: md5
+      md5: fbc0fafcffa423becb30c711567f7053
+      size: 1209
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/train_transformed.csv
+      hash: md5
+      md5: f9755801ad77a888cedccfa0e1ced9cf
+      size: 7667486
+    - path: src/train.py
+      hash: md5
+      md5: efe846f4574703269c45ec412988ed91
+      size: 1384
+    params:
+      params.yaml:
+        train.hgbr_learning_rate: 0.1
+        train.hgbr_max_iter: 200
+        train.ridge_alpha: 1.0
+    outs:
+    - path: models/hgbr_model.pkl
+      hash: md5
+      md5: a874042938baf685cded5b6c3c05aa64
+      size: 651314
+    - path: models/ridge_model.pkl
+      hash: md5
+      md5: 40c7e3d1973337622a6764a92018bfd3
+      size: 895
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/test_transformed.csv
+      hash: md5
+      md5: 7676e7064538e65431fe9520a743dbd8
+      size: 852413
+    - path: models/hgbr_model.pkl
+      hash: md5
+      md5: a874042938baf685cded5b6c3c05aa64
+      size: 651314
+    - path: models/ridge_model.pkl
+      hash: md5
+      md5: 40c7e3d1973337622a6764a92018bfd3
+      size: 895
+    - path: src/evaluate.py
+      hash: md5
+      md5: d56d2d8f6cfb0c5514777a9cbe02ccb3
+      size: 1952
+    outs:
+    - path: hgbr_predictions.png
+      hash: md5
+      md5: 6d762d60f8d4c56cf062e6fdc02aa61f
+      size: 45361
+    - path: metrics.json
+      hash: md5
+      md5: ce783d2d57771dcf290ef28997b2c49c
+      size: 268
